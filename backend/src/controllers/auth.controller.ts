@@ -6,15 +6,21 @@ import {
   getUserById,
 } from "../services/auth.service";
 
+const MAX_BCRYPT_PASSWORD_BYTES = 72;
+
+const isWithinBcryptByteLimit = (password: string): boolean =>
+  Buffer.byteLength(password, "utf8") <= MAX_BCRYPT_PASSWORD_BYTES;
+
+
 const registerSchema = z.object({
-  name: z.string().trim().min(2).max(50),
+  name: z.string().trim().min(3).max(30),
   email: z.string().trim().email(),
-  password: z.string().min(8).max(128),
+  password: z.string().min(8, "Password must be at least 8 characters").refine(isWithinBcryptByteLimit, `Password must not exceed ${MAX_BCRYPT_PASSWORD_BYTES} bytes when encoded in UTF-8`),
 });
 
 const loginSchema = z.object({
   email: z.string().trim().email(),
-  password: z.string().min(1).max(128),
+  password: z.string().min(1, "Password is required").refine(isWithinBcryptByteLimit, `Password must not exceed ${MAX_BCRYPT_PASSWORD_BYTES} bytes when encoded in UTF-8`),
 });
 
 export const register = async (

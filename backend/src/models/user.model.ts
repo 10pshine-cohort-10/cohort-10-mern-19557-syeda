@@ -13,7 +13,6 @@ const userSchema: Schema<IUser> = new Schema<IUser>(
         name: {
             type: String,
             required: [true, 'Name is required'],
-            unique: true,
             trim: true,
             minlength: [3, 'Name must be at least 3 characters long'],
             maxlength: [30, 'Name cannot exceed 30 characters'],
@@ -24,7 +23,6 @@ const userSchema: Schema<IUser> = new Schema<IUser>(
             unique: true,
             trim: true,
             lowercase: true,
-            match: [/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/, 'Please enter a valid email']
         },
         password: {
             type: String,

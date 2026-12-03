@@ -12,7 +12,7 @@ const errorHandler = (
   res: Response,
   _next: NextFunction
 ): void => {
-  logger.error({ err: error }, "Request failed");
+  logger.error({ errorName: error.name, statusCode: error.statusCode || 500, errorCode: error.code }, "Request failed");
 
   if (error.code === 11000) {
     res.status(409).json({
