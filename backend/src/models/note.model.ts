@@ -31,6 +31,7 @@ const noteSchema: Schema<INote> = new Schema<INote>(
     },
     {
             timestamps: true,
+            minimize: false, // Prevents Mongoose from removing empty objects
     }
 );
 noteSchema.index({ user: 1, updatedAt: -1 });
