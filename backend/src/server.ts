@@ -14,6 +14,10 @@ let isDatabaseConnected = false;
 
 const startServer = async (): Promise<void> => {
   try {
+    if (!process.env.JWT_SECRET) {
+      throw new Error("JWT_SECRET is not configured");
+    }
+
     // Connect to MongoDB before starting Express
     await connectDB();
     isDatabaseConnected = true;

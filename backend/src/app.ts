@@ -3,6 +3,8 @@ import express, { Request, Response } from "express";
 import cors from "cors";
 import pinoHttp from "pino-http";
 import logger from "./utils/logger";
+import authRoutes from "./routes/auth.routes";
+import errorHandler from "./middleware/error.middleware";
 
 const app = express();
 
@@ -25,5 +27,9 @@ app.get("/api/health", (_req: Request, res: Response) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+app.use("/api/auth", authRoutes);
+
+app.use(errorHandler);
 
 export default app;
