@@ -12,15 +12,17 @@ const contentSchema = z.record(z.string(), z.unknown());
 
 const createNoteSchema = z.object({
     title: z.string().min(1, "Title must be at least 1 character long").max(100, "Title cannot exceed 100 characters"),
+    category: z.enum(["Personal", "Work", "Learning"]).optional(),
     content: contentSchema,
 })
 const updateNoteSchema = z.object({
     title: z.string().min(1, "Title must be at least 1 character long").max(100, "Title cannot exceed 100 characters").optional(),
+    category: z.enum(["Personal", "Work", "Learning"]).optional(),
     content: contentSchema.optional(),
 }).refine((data) => {
-    return data.title !== undefined || data.content !== undefined;
+    return data.title !== undefined || data.content !== undefined || data.category !== undefined;
 }, {
-    message: "At least one of title or content must be provided",
+    message: "At least one of title, content, or category must be provided",
 }
 );
 

@@ -3,6 +3,7 @@ import mongoose, {Document, Schema, Types} from "mongoose";
 export interface INote extends Document {
   title: string;
   content: Record<string, unknown>;
+  category?: string;
   user: Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
@@ -27,7 +28,12 @@ const noteSchema: Schema<INote> = new Schema<INote>(
             required: [true, "User is required"],
             index: true,
         },
-        
+        category: {
+            type: String,
+            trim: true,
+            enum: ["Personal", "Work", "Learning"],
+            default: "Personal",
+        },
     },
     {
             timestamps: true,

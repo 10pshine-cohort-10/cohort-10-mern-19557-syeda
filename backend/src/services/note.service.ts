@@ -3,11 +3,13 @@ import Note from "../models/note.model";
 
 interface CreateNoteInput {
   title: string;
-    content: Record<string, unknown>;
+ content: Record<string, unknown>;
+  category?: string;
 }
 interface UpdateNoteInput {
   title?: string;
   content?: Record<string, unknown>;
+  category?: string;
 }
 
 export const createNote = async (
@@ -17,6 +19,7 @@ export const createNote = async (
     const note = await Note.create({
         title: data.title,
         content: data.content,
+        category: data.category,
         user: userId,
     });
     return note;

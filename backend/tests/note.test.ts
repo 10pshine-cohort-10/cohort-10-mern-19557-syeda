@@ -146,6 +146,48 @@ describe("Notes API", function () {
 
             expect(response.status).to.equal(400);
         });
+
+
+        it("should create a note with a category", async () => {
+            const response = await request(app)
+                .post("/api/notes")
+                .set("Authorization", `Bearer ${token}`)
+                .send({
+                    title: "Work Note",
+                    content: richTextContent,
+                    category: "Work",
+                });
+
+            expect(response.status).to.equal(201);
+            expect(response.body.data.category).to.equal("Work");
+        });
+
+        it("should use Personal as the default category", async () => {
+            const response = await request(app)
+                .post("/api/notes")
+                .set("Authorization", `Bearer ${token}`)
+                .send({
+                    title: "My Note",
+                    content: richTextContent,
+                });
+
+            expect(response.status).to.equal(201);
+            expect(response.body.data.category).to.equal("Personal");
+        });
+
+        it("should reject an invalid category", async () => {
+            const response = await request(app)
+                .post("/api/notes")
+                .set("Authorization", `Bearer ${token}`)
+                .send({
+                    title: "Invalid Category Note",
+                    content: richTextContent,
+                    category: "Travel",
+                });
+
+            expect(response.status).to.equal(400);
+        });
+
     });
 
     describe("GET /api/notes", () => {
@@ -278,6 +320,51 @@ describe("Notes API", function () {
 
             expect(response.status).to.equal(400);
         });
+
+
+        it("should update only the category", async () => {
+            const createResponse = await request(app)
+                .post("/api/notes")
+                .set("Authorization", `Bearer ${token}`)
+                .send({
+                    title: "Original Note",
+                    content: richTextContent,
+                });
+
+            const noteId = createResponse.body.data._id;
+
+            const response = await request(app)
+                .put(`/api/notes/${noteId}`)
+                .set("Authorization", `Bearer ${token}`)
+                .send({
+                    category: "Learning",
+                });
+
+            expect(response.status).to.equal(200);
+            expect(response.body.data.category).to.equal("Learning");
+        });
+
+        it("should reject an invalid category during update", async () => {
+            const createResponse = await request(app)
+                .post("/api/notes")
+                .set("Authorization", `Bearer ${token}`)
+                .send({
+                    title: "Original Note",
+                    content: richTextContent,
+                });
+
+            const noteId = createResponse.body.data._id;
+
+            const response = await request(app)
+                .put(`/api/notes/${noteId}`)
+                .set("Authorization", `Bearer ${token}`)
+                .send({
+                    category: "Travel",
+                });
+
+            expect(response.status).to.equal(400);
+        });
+
     });
 
     describe("DELETE /api/notes/:id", () => {
