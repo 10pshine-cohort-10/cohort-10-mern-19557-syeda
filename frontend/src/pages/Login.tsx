@@ -1,9 +1,12 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { SmokeLogin } from "@/components/ui/smoke-login";
 import { loginUser } from "@/services/authService";
 
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const registrationMessage = (location.state as { message?: string })?.message;
 
   const handleLogin = async (values: {
     email: string;
@@ -22,6 +25,7 @@ export default function Login() {
       signUpHref="/register"
       onSubmit={handleLogin}
       footer="Your ideas. Your space. All in one place."
+      successMessage={registrationMessage}
     />
   );
 }

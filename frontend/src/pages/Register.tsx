@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useNavigate, Link } from "react-router-dom";
 import { Eye, EyeOff, ArrowRight, Moon, Sun, UserRound, Mail, LockKeyhole } from "lucide-react";
@@ -21,7 +21,6 @@ export default function Register() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
 
   const [theme, setTheme] = useState<Theme>("dark");
@@ -36,7 +35,7 @@ export default function Register() {
     },
   });
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
 
@@ -58,12 +57,25 @@ export default function Register() {
         response?: {
           data?: {
             message?: string;
+            errors?: Record<string, string[]> | Array<{path?: string; message?: string}>;
           };
         };
       };
+      const validationErrors = apiError.response?.data?.errors;
+      let errorMessage = "";
+
+      if (Array.isArray(validationErrors)) {
+        errorMessage = validationErrors
+          .map((item) => item.message)
+          .filter(Boolean)
+          .join(" ");
+      } else if (validationErrors && typeof validationErrors === "object") {
+        errorMessage = Object.values(validationErrors).flat().join(" ");
+      }
 
       setError(
         apiError.response?.data?.message ||
+          errorMessage ||
           (err instanceof Error
             ? err.message
             : "Unable to create your account. Please try again.")
@@ -405,17 +417,6 @@ export default function Register() {
                 </motion.p>
               )}
 
-              {success && (
-                <motion.p
-                  initial={{ opacity: 0, y: -5 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  role="status"
-                  className="rounded-xl border border-[#b7ed45]/20 bg-[#b7ed45]/10 px-4 py-3 text-sm text-[#b7ed45]"
-                >
-                  {success}
-                </motion.p>
-              )}
             </AnimatePresence>
 
             {/* Submit */}

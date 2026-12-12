@@ -4,7 +4,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
 import {
   ArrowLeft,
-  Bell,
   Check,
   ChevronRight,
   CircleHelp,
@@ -15,12 +14,10 @@ import {
   Monitor,
   Moon,
   Save,
-  Settings as SettingsIcon,
-  Shield,
   Sun,
   User,
-  X,
 } from "lucide-react";
+import { logoutUser } from "@/services/authService";
 
 type Appearance = "dark" | "light" | "system";
 
@@ -33,8 +30,6 @@ export default function Settings() {
   const [defaultCategory, setDefaultCategory] = useState("Personal");
   const [autoSave, setAutoSave] = useState(true);
   const [spellCheck, setSpellCheck] = useState(true);
-  const [emailNotifications, setEmailNotifications] = useState(false);
-  const [reminders, setReminders] = useState(true);
   const [saved, setSaved] = useState(false);
 
   const handleSave = (event: FormEvent<HTMLFormElement>) => {
@@ -89,7 +84,7 @@ export default function Settings() {
           </div>
 
           <button
-            onClick={() => navigate("/login")}
+            onClick={() => {logoutUser(), navigate("/login", {replace: true})}}
             className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-white/45 transition hover:bg-white/[0.05] hover:text-white"
           >
             <LogOut size={17} />

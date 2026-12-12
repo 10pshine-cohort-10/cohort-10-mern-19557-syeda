@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { logoutUser } from "@/services/authService";
 
 type Note = {
     id: number;
@@ -330,7 +331,7 @@ export default function Dashboard() {
                 </button>
 
                 <button
-                    onClick={() => navigate("/login")}
+                    onClick={() => {logoutUser(), navigate("/login", {replace: true})}}
                     className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-white/50 transition hover:bg-white/[0.05] hover:text-white"
                 >
                     <LogOut size={18} />
