@@ -11,43 +11,65 @@ export interface RegisterData {
   password: string;
 }
 
-interface AuthResponse {
-  success?: boolean;
-  message?: string;
-  data?: {
-    token?: string;
-    user?: {
-      _id?: string;
-      name?: string;
-      email?: string;
-    };
-  };
+export interface AuthUser {
+  _id: string;
+  name: string;
+  email: string;
 }
 
-export const loginUser = async (credentials: LoginData) => {
-  const response = await api.post<AuthResponse>(
+interface ApiResponse<T> {
+  success: boolean;
+  message?: string;
+  data: T;
+}
+
+interface LoginResponse {
+  user: AuthUser;
+  token: string;
+}
+
+interface UserResponse {
+  user: AuthUser;
+}
+
+export const loginUser = async (credentials: LoginData): Promise<LoginResponse> =>  {
+  const response = await api.post<ApiResponse<LoginResponse>>(
     "/auth/login",
     credentials
   );
 
-  const token = response.data.data?.token;
+  const result = response.data.data;
 
-  if (!token) {
-    throw new Error("Authentication token was not returned.");
+  if (!result.token || !result.user) {
+    throw new Error("Invalid login Response from server");
   }
 
-  localStorage.setItem("token", token);
-
-  return response.data;
+  return result;
 };
 
-export const registerUser = async (userData: RegisterData) => {
-  const response = await api.post<AuthResponse>(
+export const registerUser = async (userData: RegisterData): Promise<AuthUser> => {
+  const response = await api.post<ApiResponse<UserResponse>>(
     "/auth/register",
     userData
   );
+  const user = response.data.data?.user;
 
-  return response.data;
+  if(!user){
+    throw new Error("Invalid registration response from server")
+  }
+  return user
+};
+
+export const getCurrentUser = async (): Promise<AuthUser> => {
+  const response = await api.get<ApiResponse<UserResponse>>("/auth/me");
+
+  const user = response.data.data?.user;
+
+  if (!user) {
+    throw new Error("Unable to retrieve authenticated user.");
+  }
+
+  return user;
 };
 
 export const logoutUser = () => {

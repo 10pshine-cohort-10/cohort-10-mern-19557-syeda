@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { useTheme } from "@/context/ThemeContext";
 
 type Theme = "light" | "dark";
 
@@ -40,17 +41,18 @@ export function SmokeLogin({
     subtitle = "Sign in to continue to your workspace.",
     onSubmit,
     signUpHref = "/register",
-    defaultTheme = "dark",
+    // defaultTheme = "dark",
     className,
     footer = "Your ideas. Your space. All in one place.",
     successMessage,
 }: SmokeLoginProps) {
-    const [theme, setTheme] = useState<Theme>(defaultTheme);
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
+    const { theme, setAppearance } = useTheme();
+
 
     const reducedMotion = useReducedMotion();
     const isDark = theme === "dark";
@@ -162,7 +164,7 @@ export function SmokeLogin({
             <section className="relative flex min-h-screen items-center justify-center px-6 py-12 sm:px-12">
                 <button
                     type="button"
-                    onClick={() => setTheme(isDark ? "light" : "dark")}
+                    onClick={() => setAppearance(isDark ? "light" : "dark")}
                     aria-label={`Switch to ${isDark ? "light" : "dark"} theme`}
                     className={cn(
                         "absolute right-6 top-6 flex h-10 w-10 items-center justify-center rounded-full border transition-colors",
