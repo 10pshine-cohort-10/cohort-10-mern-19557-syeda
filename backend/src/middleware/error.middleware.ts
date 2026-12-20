@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import logger from "../utils/logger";
+import { ZodError } from "zod";
 
 interface AppError extends Error {
   statusCode?: number;
@@ -26,6 +27,17 @@ const errorHandler = (
     res.status(400).json({
       success: false,
       message: "Invalid request data",
+    });
+    return;
+  }
+  if (error instanceof ZodError) {
+    res.status(400).json({
+      success: false,
+      message: "Validation failed",
+      errors: error.issues.map((issue) => ({
+        field: issue.path.join("."),
+        message: issue.message,
+      })),
     });
     return;
   }
